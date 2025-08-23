@@ -97,7 +97,3 @@ GET /health
 1. 修改 `src/agent.py` 中的 `_generate_query`、`_web_research`、`_reflection` 和 `_finalize_answer` 方法来调整工作流逻辑
 2. 在 `src/models.py` 中添加或修改数据模型
 3. 在 `src/tools.py` 中添加新的工具函数
-
-## 许可证
-
-[MIT](LICENSE)

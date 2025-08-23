@@ -103,3 +103,49 @@ class Reflection(BaseModel):
     follow_up_queries: List[str] = Field(
         description="用于解决知识缺口的后续查询列表"
     )
+
+
+class TracingStep(BaseModel):
+    """Tracing步骤模型"""
+    step_name: str = Field(..., description="步骤名称")
+    input: Dict[str, Any] = Field(..., description="输入数据")
+    output: Dict[str, Any] = Field(..., description="输出数据")
+    event: str = Field(..., description="事件描述")
+
+
+class TracingData(BaseModel):
+    """Tracing数据模型"""
+    steps: List[TracingStep] = Field(default_factory=list, description="Tracing步骤列表")
+
+
+# 为Agent工作流定义的状态模型
+class OverallState(BaseModel):
+    """整体状态模型"""
+    question: str = Field(..., description="研究问题")
+    max_research_loops: int = Field(default=3, description="最大研究循环次数")
+    research_loop_count: int = Field(default=0, description="当前研究循环次数")
+    search_query: List[str] = Field(default_factory=list, description="搜索查询列表")
+    web_research_result: List[str] = Field(default_factory=list, description="网络研究结果")
+    sources_gathered: List[Dict[str, Any]] = Field(default_factory=list, description="收集的来源")
+    messages: List[Dict[str, Any]] = Field(default_factory=list, description="消息列表")
+    is_sufficient: bool = Field(default=False, description="研究是否足够")
+
+
+class QueryGenerationState(BaseModel):
+    """查询生成状态模型"""
+    search_query: List[str] = Field(..., description="生成的搜索查询列表")
+
+
+class WebSearchState(BaseModel):
+    """网络搜索状态模型"""
+    search_query: str = Field(..., description="搜索查询")
+    id: int = Field(..., description="查询ID")
+
+
+class ReflectionState(BaseModel):
+    """反思状态模型"""
+    is_sufficient: bool = Field(..., description="研究是否足够")
+    knowledge_gap: str = Field(..., description="知识缺口")
+    follow_up_queries: List[str] = Field(..., description="后续查询列表")
+    research_loop_count: int = Field(..., description="研究循环次数")
+    number_of_ran_queries: int = Field(..., description="已运行的查询数量")
