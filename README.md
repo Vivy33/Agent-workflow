@@ -1,14 +1,22 @@
 # DeepResearch Agent Workflow
 
-这是一个模仿 `gemini-fullstack-langgraph-quickstart` 架构设计的深度研究代理工作流，使用 Tavily Search API 和 SiliconFlow 的 API 来实现。
+这是一个对DeepResearch的复刻，支持通过搜索引擎对信息检索并生成报告，展示引用来源
+
+## 架构图
+<img src="./agent.png" title="Agent Flow" alt="Agent Flow" width="50%">
+
+## 展示 - 目前还没有实现在总结中，展示段落的引用来源，可以再添加几个agent负责做文章段落的reference，最后在总结后添加评估agent，负责总结是否合乎用户问题
+<img src="./app.png" title="APP Flow" alt="APP Flow" width="50%">
+
 
 ## 功能特点
 
-- 基于 LangGraph 的工作流设计
+- 基于LangGraph构建reAct机制的workflow，引入了query node、web_search、research reflection、writer多角色
 - 使用 Tavily Search API 进行网络搜索
-- 使用 SiliconFlow 的 LLM 进行内容生成和分析
-- 支持多轮研究循环，直到获得足够信息
-- 提供结构化的研究报告和来源引用
+- 使用 LLM 进行内容生成和分析
+- 在reflection node引入reAct流程，保证research质量
+- 支持tracing，可以展示研究过程中的中间结果，如：input、output、event
+- 支持展示reference，防止幻觉
 
 ## 项目结构
 
@@ -51,7 +59,7 @@ cd backend
 python main.py
 ```
 
-服务将在 `http://localhost:8000` 上运行。
+服务将在 `http://localhost:8001` 上运行。
 
 ## API 接口
 
@@ -84,16 +92,10 @@ POST /chat
 GET /health
 ```
 
-## 工作流说明
-
-1. **查询生成**：根据用户问题生成优化的搜索查询
-2. **网络研究**：使用 Tavily API 并行执行多个搜索查询
-3. **结果分析**：分析搜索结果，判断是否足够回答问题
-4. **迭代研究**：如果信息不足，生成后续查询并重复研究过程
-5. **报告生成**：整合所有信息生成结构化的研究报告
 
 ## 开发指南
 
 1. 修改 `src/agent.py` 中的 `_generate_query`、`_web_research`、`_reflection` 和 `_finalize_answer` 方法来调整工作流逻辑
 2. 在 `src/models.py` 中添加或修改数据模型
 3. 在 `src/tools.py` 中添加新的工具函数
+4. `query node、web_search`使用较小的模型；`research reflection、writer`使用较大的模型。保证最终质量
